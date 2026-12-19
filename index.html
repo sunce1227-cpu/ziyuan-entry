@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>资源领取</title>
+<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#fff}iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0}#tip{position:absolute;left:0;right:0;top:45%;text-align:center;font:14px/1.8 -apple-system,"PingFang SC",sans-serif;color:#86909c}</style>
+</head>
+<body>
+<div id="tip">正在打开，请稍候…</div>
+<script>
+(function(){
+  var qs = new URLSearchParams(location.search);
+  var KEY = qs.get('id');
+  var c = qs.get('c');
+  // 兼容 zycx 后台「加速链接」格式：?c=<base64(https://zycx.k6v.cn/go.php?p=<pid>&a=0)>
+  // 后台 COS 域名框填 https://<本固定站>/?c= 时，后台生成的码就是这个形态，码永远不变。
+  if (!KEY && c) {
+    try {
+      var real = atob(c.replace(/-/g,'+').replace(/_/g,'/'));
+      var m = real.match(/[?&]p=(\d+)/);
+      KEY = {'1663':'p9','1690':'p9b','1691':'p9c'}[m ? m[1] : ''] || 'p9';
+    } catch (e) { KEY = 'p9'; }
+  }
+  KEY = KEY || 'p9';
+  fetch('config.json?t=' + Date.now(), {cache:'no-store'})
+    .then(function(r){ return r.json(); })
+    .then(function(cfg){
+      var url = cfg[KEY];
+      if (!url || !/^https:\/\//.test(url)) { throw new Error('bad target'); }
+      var f = document.createElement('iframe');
+      f.src = url;
+      f.setAttribute('referrerpolicy','no-referrer');
+      document.getElementById('tip').style.display = 'none';
+      document.body.appendChild(f);
+    })
+    .catch(function(){
+      document.getElementById('tip').textContent = '打开失败，请稍后重试';
+    });
+})();
+</script>
+</body>
+</html>
